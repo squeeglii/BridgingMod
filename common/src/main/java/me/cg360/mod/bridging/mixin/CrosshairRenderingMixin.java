@@ -5,13 +5,11 @@ import me.cg360.mod.bridging.compat.BridgingCrosshairTweaks;
 import me.cg360.mod.bridging.raytrace.PlacementAlignment;
 import me.cg360.mod.bridging.raytrace.BridgingStateTracker;
 import me.cg360.mod.bridging.util.GameSupport;
-import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.Hud;
 import net.minecraft.client.gui.components.DebugScreenOverlay;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.core.Direction;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,9 +29,9 @@ public class CrosshairRenderingMixin {
 
     @Shadow @Final private DebugScreenOverlay debugOverlay;
 
-    @Inject(method = "extractCrosshair(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V",
+    @Inject(method = "extractCrosshair(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V",
             at = @At(value = "TAIL"))
-    public void renderPlacementAssistMarker(GuiGraphicsExtractor gui, DeltaTracker deltaTracker, CallbackInfo ci) {
+    public void renderPlacementAssistMarker(GuiGraphicsExtractor graphics, CallbackInfo ci) {
         if(BridgingStateTracker.getLastTickTarget() == null) return;
         if(BridgingCrosshairTweaks.forceHidden) return;
         if(this.minecraft.gameRenderer.gameRenderState().guiRenderState.isHudHidden) return;
@@ -51,8 +49,8 @@ public class CrosshairRenderingMixin {
 
         if(alignment == null) return;
 
-        int w = gui.guiWidth();
-        int h = gui.guiHeight();
+        int w = graphics.guiWidth();
+        int h = graphics.guiHeight();
 
         int x = ((w - ICON_SIZE + 1) / 2);
         int y = ((h - ICON_SIZE + 1) / 2);
@@ -60,8 +58,8 @@ public class CrosshairRenderingMixin {
         y += BridgingCrosshairTweaks.yShift;
         y += this.debugOverlay.showDebugScreen() ? 15 : 0;
 
-        gui.blitSprite(
-                RenderPipelines.CROSSHAIR,
+        graphics.blitSprite(
+                GuiPipeline.CROSSHAIR,
                 alignment.getTexturePath(),
                 x, y,
                 ICON_SIZE, ICON_SIZE
